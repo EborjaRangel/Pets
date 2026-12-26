@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  DUENO
+  ADMIN
+}
+
+enum PetSpecies {
+  PERRO
+  GATO
+}
+
+enum PetSex {
+  MACHO
+  HEMBRA
+}
+
+enum PetStatus {
+  ACTIVA
+  EXTRAVIADA
+}
+
+enum PhotoShot {
+  FRONTAL
+  LATERAL_IZQUIERDO
+  LATERAL_DERECHO
+  CUERPO_COMPLETO
+  CON_TUTOR
+}
+
+enum AlertStatus {
+  ABIERTA
+  EN_SEGUIMIENTO
+  RECUPERADA
+  CERRADA
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  firstName      String    @map("first_name")
+  lastName       String    @map("last_name")
+  secondLastName String?   @map("second_last_name")
+  fullName       String    @map("full_name")
+  birthDate      DateTime? @map("birth_date") @db.Date
+  curp           String?   @unique
+  email          String    @unique
+  passwordHash   String    @map("password_hash")
+  phone          String
+  role                   UserRole  @default(DUENO)
+  active                 Boolean   @default(true)
+  voluntaryConsentAt     DateTime? @map("voluntary_consent_at") @db.Timestamptz(6)
+  consentTokenHash       String?   @map("consent_token_hash")
+  consentTokenExpiresAt  DateTime? @map("consent_token_expires_at") @db.Timestamptz(6)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile       OwnerProfile?
+  pets          Pet[]
+  reportedAlerts LostAlert[]    @relation("AlertReporter")
+  sightings     Sighting[]
+  alertUpdates  AlertUpdate[]
+  notifications Notification[]
+
+  @@index([role, active])
+  @@map("users")
+}
+
+model OwnerProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  street    String
+  extNumber String   @map("ext_number")
+  colonia   String
+  postalCode String  @map("postal_code")
+  borough   String   @default("Coyoacán")
+  lat       Float
+  lng       Float
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([postalCode, colonia])
+  @@map("owner_profiles")
+}
+
+model Pet {
+  id           String     @id @default(uuid()) @db.Uuid
+  ownerId      String     @map("owner_id") @db.Uuid
+  folio        String     @unique
+  name         String
+  species      PetSpecies
+  breed        String
+  sex          PetSex
+  ageYears     Int        @map("age_years")
+  color        String
+  marks        String
+  sterilized   Boolean    @default(false)
+  vaccines     String
+  microchip    String?
+  status       PetStatus  @default(ACTIVA)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner  User       @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  photos PetPhoto[]
+  alerts LostAlert[]
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([species])
+  @@map("pets")
+}
+
+model PetPhoto {
+  id        String    @id @default(uuid()) @db.Uuid
+  petId     String    @map("pet_id") @db.Uuid
+  shotType  PhotoShot @map("shot_type")
+  filePath  String    @map("file_path")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@unique([petId, shotType])
+  @@map("pet_photos")
+}
+
+model LostAlert {
+  id          String      @id @default(uuid()) @db.Uuid
+  petId       String      @map("pet_id") @db.Uuid
+  reporterId  String      @map("reporter_id") @db.Uuid
+  description String
+  lat         Float
+  lng         Float
+  coloniaHint String?     @map("colonia_hint")
+  status      AlertStatus @default(ABIERTA)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  pet       Pet            @relation(fields: [petId], references: [id], onDelete: Restrict)
+  reporter  User           @relation("AlertReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  sightings Sighting[]
+  updates   AlertUpdate[]
+  notifications Notification[]
+
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@index([petId])
+  @@map("lost_alerts")
+}
+
+model Sighting {
+  id        String   @id @default(uuid()) @db.Uuid
+  alertId   String   @map("alert_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  photoPath String   @map("photo_path")
+  lat       Float
+  lng       Float
+  comment   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  alert LostAlert @relation(fields: [alertId], references: [id], onDelete: Restrict)
+  user  User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([alertId, createdAt])
+  @@map("sightings")
+}
+
+model AlertUpdate {
+  id        String   @id @default(uuid()) @db.Uuid
+  alertId   String   @map("alert_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  note      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  alert  LostAlert @relation(fields: [alertId], references: [id], onDelete: Restrict)
+  author User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([alertId, createdAt])
+  @@map("alert_updates")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  alertId   String    @map("alert_id") @db.Uuid
+  title     String
+  body      String
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alert LostAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model ColoniaCoyoacan {
+  id         String   @id @default(uuid()) @db.Uuid
+  postalCode String   @map("postal_code")
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([postalCode, name])
+  @@index([postalCode])
+  @@map("colonias_coyoacan")
+}
