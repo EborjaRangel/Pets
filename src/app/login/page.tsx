@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import Link from "next/link";
+import { APP_NAME } from "@/lib/app";
 
 const schema = Yup.object({
   email: Yup.string().email("Correo inválido").required("El correo es obligatorio"),
@@ -20,7 +21,7 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md card page-card">
       <h1 className="text-2xl font-semibold">Entrar</h1>
-      <p className="text-sm text-ink-secondary mt-1">Servicio gratuito de la Alcaldía Coyoacán.</p>
+      <p className="text-sm text-ink-secondary mt-1">{APP_NAME} · servicio gratuito de la Alcaldía Coyoacán.</p>
       <Formik
         initialValues={{ email: "", password: "" }}
         validationSchema={schema}

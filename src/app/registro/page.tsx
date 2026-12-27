@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { IneCamera } from "@/components/IneCamera";
 import { MapboxMap } from "@/components/MapboxMap";
 import { CURP_REGEX, birthDateFromCurp, isAdultBirthDate, normalizeCurp } from "@/lib/curp";
+import { APP_NAME } from "@/lib/app";
 
 type Colonia = { postalCode: string; name: string };
 
@@ -140,7 +141,7 @@ export default function RegistroPage() {
   return (
     <div className="w-full max-w-3xl card page-card">
       <h1 className="text-2xl font-semibold">Registro de dueño</h1>
-      <p className="text-sm text-ink-secondary mt-1">Solo ciudadanos con domicilio en Coyoacán.</p>
+      <p className="text-sm text-ink-secondary mt-1">{APP_NAME} · solo ciudadanos con domicilio en Coyoacán.</p>
       <Formik
         initialValues={{
           firstName: "",

@@ -14,6 +14,7 @@ export const DOG_BREEDS = alphabetical([
   "Bichón Frisé",
   "Border Collie",
   "Boston Terrier",
+  "Bouvier des Flandres",
   "Boxer",
   "Boyero de Berna",
   "Bull Terrier",

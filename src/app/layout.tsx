@@ -2,10 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { Providers } from "@/components/Providers";
+import { APP_NAME } from "@/lib/app";
 
 export const metadata: Metadata = {
-  title: "PetLink",
-  description: "Registro municipal gratuito de perros y gatos de la Alcaldía Coyoacán",
+  title: APP_NAME,
+  applicationName: APP_NAME,
+  description: `${APP_NAME}: registro municipal gratuito de perros y gatos de la Alcaldía Coyoacán`,
+  appleWebApp: {
+    title: APP_NAME,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },

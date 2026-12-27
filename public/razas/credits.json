@@ -55,6 +55,12 @@
       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Boston-terrier-carlos-de.JPG/960px-Boston-terrier-carlos-de.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
     },
     {
+      "breed": "Bouvier des Flandres",
+      "file": "/razas/perros/bouvier-des-flandres.jpg",
+      "wiki": "Bouvier des Flandres",
+      "source": "Foto proporcionada para el catálogo de FaceDog"
+    },
+    {
       "breed": "Boxer",
       "file": "/razas/perros/boxer.jpg",
       "wiki": "Boxer (dog breed)",

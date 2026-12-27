@@ -1,6 +1,6 @@
-# PetLink
+# FaceDog
 
-Webapp municipal gratuita para registrar perros y gatos de residentes de la Alcaldía Coyoacán, imprimir el carnet y coordinar la búsqueda comunitaria si una mascota se pierde.
+App municipal gratuita para registrar perros y gatos de residentes de la Alcaldía Coyoacán, imprimir el carnet y coordinar la búsqueda comunitaria si una mascota se pierde.
 
 ## Requisitos
 

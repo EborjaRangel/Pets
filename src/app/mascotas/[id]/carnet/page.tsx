@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { PrintButton } from "@/components/PrintButton";
+import { APP_NAME } from "@/lib/app";
 
 export default async function CarnetPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -21,7 +22,7 @@ export default async function CarnetPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="w-full max-w-xl card page-card">
-      <p className="text-outlook font-semibold">Alcaldía Coyoacán · Carnet municipal</p>
+      <p className="text-outlook font-semibold">{APP_NAME} · Alcaldía Coyoacán · Carnet municipal</p>
       <div className="flex flex-col sm:flex-row gap-4 mt-4">
         {frontal ? (
           // eslint-disable-next-line @next/next/no-img-element

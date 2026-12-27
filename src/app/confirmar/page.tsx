@@ -3,6 +3,7 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { APP_NAME } from "@/lib/app";
 
 function ConfirmarForm() {
   const params = useSearchParams();
@@ -45,8 +46,8 @@ function ConfirmarForm() {
     <div className="w-full max-w-xl card page-card">
       <h1 className="text-2xl font-semibold">Confirmar inscripción voluntaria</h1>
       <p className="mt-2 text-ink-secondary">
-        El programa municipal de registro y búsqueda de mascotas de la Alcaldía Coyoacán es gratuito y de
-        participación voluntaria.
+        {APP_NAME}, el programa municipal de registro y búsqueda de mascotas de la Alcaldía Coyoacán, es
+        gratuito y de participación voluntaria.
       </p>
       <form className="mt-4 flex flex-col gap-4" onSubmit={onSubmit}>
         <label className="text-sm flex items-start gap-2">

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { APP_NAME } from "@/lib/app";
 
 export default function HomePage() {
   return (
     <div className="w-full max-w-4xl">
-      <p className="text-outlook font-semibold">Alcaldía Coyoacán</p>
+      <p className="text-outlook font-semibold">{APP_NAME} · Alcaldía Coyoacán</p>
       <h1 className="text-2xl sm:text-3xl font-semibold mt-2">Registro y búsqueda de mascotas</h1>
       <p className="mt-3 text-ink-secondary max-w-2xl">
         Servicio gratuito para dueños de perros y gatos que viven en Coyoacán. Captura la ficha,
@@ -29,7 +30,7 @@ export default function HomePage() {
         </div>
         <div className="card p-4">
           <h2 className="font-semibold">Sin costo</h2>
-          <p className="text-sm text-ink-secondary mt-2">El ciudadano no paga suscripción ni el uso de la webapp.</p>
+          <p className="text-sm text-ink-secondary mt-2">El ciudadano no paga suscripción ni el uso de {APP_NAME}.</p>
         </div>
       </div>
     </div>

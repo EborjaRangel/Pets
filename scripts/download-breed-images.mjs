@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const ROOT = path.resolve("public/razas");
-const UA = "PetLinkBreedCatalog/1.0 (municipal pet registry; educational use)";
+const UA = "FaceDogBreedCatalog/1.0 (municipal pet registry; educational use)";
 
 const DOGS = {
   Affenpinscher: "Affenpinscher",
@@ -15,6 +15,7 @@ const DOGS = {
   "Bichón Frisé": "Bichon Frise",
   "Border Collie": "Border Collie",
   "Boston Terrier": "Boston Terrier",
+  "Bouvier des Flandres": "Bouvier des Flandres",
   Boxer: "Boxer (dog)",
   "Boyero de Berna": "Bernese Mountain Dog",
   "Bull Terrier": "Bull Terrier",

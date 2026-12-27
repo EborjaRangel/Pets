@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import dns from "node:dns";
 import nodemailer from "nodemailer";
+import { APP_NAME } from "@/lib/app";
 
 dns.setDefaultResultOrder("ipv4first");
 
@@ -66,10 +67,10 @@ export async function sendMail(input: MailInput) {
 }
 
 export function consentEmail(fullName: string, confirmUrl: string) {
-  const subject = "Confirma tu inscripción voluntaria · PetLink";
+  const subject = `Confirma tu inscripción voluntaria · ${APP_NAME}`;
   const text = [
     `Hola, ${fullName}.`,
-    "Recibimos tu registro en el programa municipal de mascotas de la Alcaldía Coyoacán.",
+    `Recibimos tu registro en ${APP_NAME}, el programa municipal de mascotas de la Alcaldía Coyoacán.`,
     "Para activar tu cuenta debes confirmar que te inscribiste de manera voluntaria:",
     confirmUrl,
     "Si tú no solicitaste este registro, ignora este mensaje.",
@@ -77,7 +78,7 @@ export function consentEmail(fullName: string, confirmUrl: string) {
   const html = `
     <div style="font-family:Segoe UI,Arial,sans-serif;color:#242424;line-height:1.5">
       <p>Hola, ${fullName}.</p>
-      <p>Recibimos tu registro en el programa municipal gratuito de mascotas de la Alcaldía Coyoacán.</p>
+      <p>Recibimos tu registro en ${APP_NAME}, el programa municipal gratuito de mascotas de la Alcaldía Coyoacán.</p>
       <p>Para activar tu cuenta debes abrir el enlace y confirmar que te inscribiste de manera voluntaria.</p>
       <p><a href="${confirmUrl}" style="background:#0078d4;color:#fff;padding:10px 16px;text-decoration:none;display:inline-block">Confirmar inscripción voluntaria</a></p>
       <p>Si el botón no abre, copia este enlace:<br>${confirmUrl}</p>

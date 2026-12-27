@@ -3,6 +3,7 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { APP_NAME } from "@/lib/app";
 
 function RevisaCorreo() {
   const params = useSearchParams();
@@ -31,8 +32,8 @@ function RevisaCorreo() {
     <div className="w-full max-w-xl card page-card">
       <h1 className="text-2xl font-semibold">Revisa tu correo</h1>
       <p className="mt-2 text-ink-secondary break-words">
-        Te enviamos un mensaje a {email || "tu correo"} para que confirmes que te inscribiste de manera
-        voluntaria al programa. La cuenta se activa cuando aceptas esa confirmación.
+        Te enviamos un mensaje de {APP_NAME} a {email || "tu correo"} para que confirmes que te
+        inscribiste de manera voluntaria al programa. La cuenta se activa cuando aceptas esa confirmación.
       </p>
       {message ? <p className="mt-3 text-sm">{message}</p> : null}
       {error ? <p className="mt-3 text-danger text-sm">{error}</p> : null}
