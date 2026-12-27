@@ -17,11 +17,15 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState("");
+  const passwordUpdated = params.get("clave") === "actualizada";
 
   return (
     <div className="w-full max-w-md card page-card">
       <h1 className="text-2xl font-semibold">Entrar</h1>
       <p className="text-sm text-ink-secondary mt-1">{APP_NAME} · servicio gratuito de la Alcaldía Coyoacán.</p>
+      {passwordUpdated ? (
+        <p className="text-sm mt-3">Tu contraseña ya se actualizó. Ya puedes entrar.</p>
+      ) : null}
       <Formik
         initialValues={{ email: "", password: "" }}
         validationSchema={schema}
@@ -65,6 +69,9 @@ function LoginForm() {
           <button className="btn-primary" type="submit">
             Entrar
           </button>
+          <Link href="/recuperar" className="text-outlook text-sm">
+            Recuperar contraseña
+          </Link>
         </Form>
       </Formik>
       <p className="text-xs text-ink-secondary mt-4 break-words">

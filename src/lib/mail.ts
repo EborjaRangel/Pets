@@ -74,6 +74,7 @@ export function consentEmail(fullName: string, confirmUrl: string) {
     "Para activar tu cuenta debes confirmar que te inscribiste de manera voluntaria:",
     confirmUrl,
     "Si tú no solicitaste este registro, ignora este mensaje.",
+    "Advertencia: este es un correo NoReply. No respondas a este mensaje.",
   ].join("\n\n");
   const html = `
     <div style="font-family:Segoe UI,Arial,sans-serif;color:#242424;line-height:1.5">
@@ -83,6 +84,31 @@ export function consentEmail(fullName: string, confirmUrl: string) {
       <p><a href="${confirmUrl}" style="background:#0078d4;color:#fff;padding:10px 16px;text-decoration:none;display:inline-block">Confirmar inscripción voluntaria</a></p>
       <p>Si el botón no abre, copia este enlace:<br>${confirmUrl}</p>
       <p>Si tú no solicitaste este registro, ignora este mensaje.</p>
+      <p><strong>Advertencia:</strong> este es un correo NoReply. No respondas a este mensaje.</p>
+    </div>
+  `;
+  return { subject, html, text };
+}
+
+export function resetPasswordEmail(fullName: string, resetUrl: string) {
+  const subject = `Recupera tu contraseña · ${APP_NAME}`;
+  const text = [
+    `Hola, ${fullName}.`,
+    `Recibimos una solicitud para recuperar la contraseña de tu cuenta en ${APP_NAME}.`,
+    "Para cambiar la contraseña abre este enlace:",
+    resetUrl,
+    "Si tú no pediste este cambio, ignora este mensaje.",
+    "Advertencia: este es un correo NoReply. No respondas a este mensaje.",
+  ].join("\n\n");
+  const html = `
+    <div style="font-family:Segoe UI,Arial,sans-serif;color:#242424;line-height:1.5">
+      <p>Hola, ${fullName}.</p>
+      <p>Recibimos una solicitud para recuperar la contraseña de tu cuenta en ${APP_NAME}.</p>
+      <p>Pulsa el botón para cambiar la contraseña. Tendrás que escribirla dos veces.</p>
+      <p><a href="${resetUrl}" style="background:#0078d4;color:#fff;padding:10px 16px;text-decoration:none;display:inline-block">Cambiar contraseña</a></p>
+      <p>Si el botón no abre, copia este enlace:<br>${resetUrl}</p>
+      <p>Si tú no pediste este cambio, ignora este mensaje.</p>
+      <p><strong>Advertencia:</strong> este es un correo NoReply. No respondas a este mensaje.</p>
     </div>
   `;
   return { subject, html, text };

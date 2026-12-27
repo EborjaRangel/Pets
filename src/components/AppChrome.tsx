@@ -157,11 +157,11 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
               Servicio gratuito de registro y búsqueda de mascotas de la Alcaldía Coyoacán.
             </p>
           </div>
-          <nav className="app-footer-links" aria-label="Pie de página">
-            <Link href={signedIn ? "/panel" : "/"}>Inicio</Link>
-            {signedIn ? <Link href="/alertas">Alertas de extravío</Link> : <Link href="/login">Entrar</Link>}
-            {signedIn ? null : <Link href="/registro">Registrarme</Link>}
-          </nav>
+          {signedIn ? (
+            <nav className="app-footer-links" aria-label="Pie de página">
+              <Link href="/alertas">Alertas de extravío</Link>
+            </nav>
+          ) : null}
         </div>
         <p className="app-footer-copy">© 2026 {APP_NAME}</p>
       </footer>
