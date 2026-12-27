@@ -102,3 +102,18 @@ export function breedsForSpecies(species: string) {
 export function isValidBreed(species: string, breed: string) {
   return breedsForSpecies(species).includes(breed);
 }
+
+export function breedImageSlug(breed: string) {
+  return breed
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function breedImageSrc(species: string, breed: string) {
+  if (!isValidBreed(species, breed)) return null;
+  const folder = species === "GATO" ? "gatos" : "perros";
+  return `/razas/${folder}/${breedImageSlug(breed)}.jpg`;
+}

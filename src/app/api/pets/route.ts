@@ -6,6 +6,8 @@ import { buildFolio } from "@/lib/folio";
 import { PHOTO_SHOTS } from "@/lib/shots";
 import { isValidBreed } from "@/lib/breeds";
 
+export const runtime = "nodejs";
+
 export async function POST(req: Request) {
   try {
     const user = await requireUser();

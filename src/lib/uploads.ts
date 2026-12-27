@@ -1,28 +1,36 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
+import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 
-const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_ORIGINAL_BYTES = 15 * 1024 * 1024;
 
 export async function saveUpload(file: File, folder: string) {
-  if (!ALLOWED.has(file.type)) {
-    throw new Error("Solo se permiten imágenes JPG, PNG o WEBP.");
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Cada imagen debe pesar máximo 5 MB.");
+  if (file.size > MAX_ORIGINAL_BYTES) {
+    throw new Error("Cada imagen debe pesar máximo 15 MB.");
   }
 
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const filename = `${randomUUID()}.${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
+  const input = Buffer.from(await file.arrayBuffer());
+  let bytes: Buffer;
+  try {
+    bytes = await sharp(input)
+      .rotate()
+      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 82 })
+      .toBuffer();
+  } catch {
+    throw new Error("Solo se permiten fotos JPG, PNG, WEBP o fotos del celular.");
+  }
+
+  const filename = `${randomUUID()}.jpg`;
 
   await prisma.storedUpload.create({
     data: {
       folder,
       filename,
-      mimeType: file.type,
-      bytes: buffer,
+      mimeType: "image/jpeg",
+      bytes: new Uint8Array(bytes),
     },
   });
 
@@ -30,7 +38,7 @@ export async function saveUpload(file: File, folder: string) {
     try {
       const dir = path.join(process.cwd(), "public", "uploads", folder);
       await mkdir(dir, { recursive: true });
-      await writeFile(path.join(dir, filename), buffer);
+      await writeFile(path.join(dir, filename), bytes);
     } catch {
       // En disco local la copia es opcional; la foto ya quedó en PostgreSQL.
     }

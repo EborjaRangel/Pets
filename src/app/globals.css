@@ -288,6 +288,46 @@ input[type="file"] {
   border-color: var(--outlook);
 }
 
+.breed-preview {
+  display: block;
+  width: min(100%, 144px);
+  margin-top: 8px;
+}
+
+.breed-preview-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #f5f5f5;
+}
+
+.pet-photo-preview {
+  display: block;
+  width: min(100%, 144px);
+  height: auto;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  background: #f5f5f5;
+}
+
+.sighting-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sighting-photo {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: #f5f5f5;
+}
+
 .card,
 .page-card,
 form,

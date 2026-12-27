@@ -25,7 +25,13 @@ function createPrismaClient() {
   return new PrismaClient({ adapter });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+function clientIsCurrent(client: PrismaClient | undefined) {
+  return typeof client?.storedUpload?.create === "function";
+}
+
+export const prisma = clientIsCurrent(globalForPrisma.prisma)
+  ? (globalForPrisma.prisma as PrismaClient)
+  : createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

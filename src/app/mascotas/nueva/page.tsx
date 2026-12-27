@@ -2,8 +2,10 @@
 
 import { Formik, Form, Field, ErrorMessage, useFormikContext } from "formik";
 import * as Yup from "yup";
+import Image from "next/image";
 import { PHOTO_SHOTS } from "@/lib/shots";
-import { breedsForSpecies, isValidBreed } from "@/lib/breeds";
+import { breedImageSrc, breedsForSpecies, isValidBreed } from "@/lib/breeds";
+import { compressImageFile } from "@/lib/compressImage";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent } from "react";
 
@@ -38,6 +40,7 @@ const schema = Yup.object({
 function SpeciesAndBreedFields() {
   const { values, setFieldValue } = useFormikContext<PetFormValues>();
   const breeds = breedsForSpecies(values.species);
+  const breedPhoto = breedImageSrc(values.species, values.breed);
 
   return (
     <>
@@ -66,6 +69,17 @@ function SpeciesAndBreedFields() {
             </option>
           ))}
         </Field>
+        {breedPhoto ? (
+          <span className="breed-preview">
+            <Image
+              src={breedPhoto}
+              alt={`Ejemplo de ${values.breed}`}
+              width={160}
+              height={160}
+              className="breed-preview-img"
+            />
+          </span>
+        ) : null}
         <ErrorMessage className="text-danger text-xs" name="breed" component="div" />
       </label>
     </>
@@ -75,7 +89,9 @@ function SpeciesAndBreedFields() {
 export default function NuevaMascotaPage() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [previews, setPreviews] = useState<Record<string, string>>({});
 
   return (
     <div className="w-full max-w-3xl card page-card">
@@ -102,18 +118,46 @@ export default function NuevaMascotaPage() {
             setError("Debes subir las 5 fotos.");
             return;
           }
-          const form = new FormData();
-          Object.entries(values).forEach(([key, value]) => form.set(key, String(value)));
-          PHOTO_SHOTS.forEach((shot) => {
-            if (files[shot.key]) form.set(shot.key, files[shot.key] as File);
-          });
-          const res = await fetch("/api/pets", { method: "POST", body: form });
-          const data = await res.json();
-          if (!res.ok) {
-            setError(data.error ?? "No se pudo guardar.");
-            return;
+          setSaving(true);
+          try {
+            const form = new FormData();
+            Object.entries(values).forEach(([key, value]) => form.set(key, String(value)));
+            for (const shot of PHOTO_SHOTS) {
+              const original = files[shot.key];
+              if (!original) {
+                setError("Debes subir las 5 fotos.");
+                return;
+              }
+              const compressed = await compressImageFile(original);
+              form.set(shot.key, compressed);
+            }
+            const res = await fetch("/api/pets", { method: "POST", body: form });
+            const payload = await res.text();
+            let data: { id?: string; error?: string } = {};
+            try {
+              data = payload ? (JSON.parse(payload) as { id?: string; error?: string }) : {};
+            } catch {
+              data = {};
+            }
+            if (!res.ok || !data.id) {
+              setError(
+                data.error ??
+                  (res.status === 413
+                    ? "Las fotos pesan demasiado. Intenta de nuevo con fotos más ligeras."
+                    : "No se pudo guardar la ficha."),
+              );
+              return;
+            }
+            router.push(`/mascotas/${data.id}`);
+          } catch (submitError) {
+            setError(
+              submitError instanceof Error
+                ? submitError.message
+                : "No se pudo guardar la ficha. Revisa tu conexión e inténtalo de nuevo.",
+            );
+          } finally {
+            setSaving(false);
           }
-          router.push(`/mascotas/${data.id}`);
         }}
       >
         <Form className="mt-4 grid md:grid-cols-2 gap-3">
@@ -160,16 +204,30 @@ export default function NuevaMascotaPage() {
               <input
                 className="field mt-1"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) =>
-                  setFiles((prev) => ({ ...prev, [shot.key]: e.target.files?.[0] ?? null }))
-                }
+                accept="image/*,.heic,.heif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  setFiles((prev) => ({ ...prev, [shot.key]: file }));
+                  setPreviews((prev) => {
+                    if (prev[shot.key]) URL.revokeObjectURL(prev[shot.key]);
+                    return { ...prev, [shot.key]: file ? URL.createObjectURL(file) : "" };
+                  });
+                }}
               />
+              {previews[shot.key] ? (
+                // Vista previa local de la foto elegida en el dispositivo.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previews[shot.key]}
+                  alt={`Vista previa ${shot.label}`}
+                  className="pet-photo-preview"
+                />
+              ) : null}
             </label>
           ))}
           {error ? <p className="text-danger text-sm md:col-span-2">{error}</p> : null}
-          <button className="btn-primary md:col-span-2" type="submit">
-            Guardar ficha
+          <button className="btn-primary md:col-span-2" type="submit" disabled={saving}>
+            {saving ? "Guardando..." : "Guardar ficha"}
           </button>
         </Form>
       </Formik>

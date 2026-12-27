@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { MapboxMap } from "@/components/MapboxMap";
 import { SeguimientoActions } from "@/components/SeguimientoActions";
+import { SightingList } from "@/components/SightingList";
 
 export default async function SeguimientoPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -41,15 +42,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ id
       <section className="mt-6 grid md:grid-cols-2 gap-4">
         <div className="card p-4">
           <h2 className="font-semibold">Avistamientos</h2>
-          <ul className="mt-3 space-y-3">
-            {alert.sightings.map((sighting) => (
-              <li key={sighting.id} className="border-b border-line pb-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={sighting.photoPath} alt="Avistamiento" className="w-32 h-24 object-cover" />
-                <p className="text-sm mt-1">{sighting.comment}</p>
-              </li>
-            ))}
-          </ul>
+          <SightingList sightings={alert.sightings} />
         </div>
         <div className="card p-4">
           <h2 className="font-semibold">Bitácora</h2>
