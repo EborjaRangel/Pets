@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { PHOTO_SHOTS } from "@/lib/shots";
 import { AngelPortrait } from "@/components/AngelPortrait";
+import { PetFichaEditor } from "@/components/PetFichaEditor";
 import { formatDateOnly } from "@/lib/datetime";
 
 export default async function FichaPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,6 +18,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
   const deceased = pet.status === "FALLECIDA";
   if (deceased && pet.ownerId !== user.id) notFound();
   if (!deceased && user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
+  const canEdit = !deceased && pet.ownerId === user.id;
   const frontal = pet.photos.find((p) => p.shotType === "FRONTAL") ?? pet.photos[0];
   const collagePhotos = PHOTO_SHOTS.map((shot) => ({
     shot,
@@ -55,63 +57,97 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           {pet.deathCause ? <p className="text-sm">Causa: {pet.deathCause}</p> : null}
         </section>
       ) : null}
-      <div className="grid md:grid-cols-2 gap-4 mt-6">
-        <section className="card p-4">
-          <h2 className="font-semibold">Datos de la mascota</h2>
-          <dl className="mt-3 text-sm space-y-1">
-            <div>Sexo: {pet.sex === "MACHO" ? "Macho" : "Hembra"}</div>
-            <div>
-              Edad: {pet.ageYears} {pet.ageYears === 1 ? "año" : "años"}
-            </div>
-            <div>Color: {pet.color}</div>
-            <div>Señas: {pet.marks}</div>
-            <div>Esterilizado: {pet.sterilized ? "Sí" : "No"}</div>
-            <div>Vacunas: {pet.vaccines}</div>
-            <div>Microchip: {pet.microchip || "No registrado"}</div>
-          </dl>
-        </section>
-        <section className="card p-4">
-          <h2 className="font-semibold">Dueño</h2>
-          <dl className="mt-3 text-sm space-y-1">
-            <div>{pet.owner.fullName}</div>
-            <div>Teléfono: {pet.owner.phone}</div>
-            <div className="break-words">
-              {pet.owner.profile?.street} {pet.owner.profile?.extNumber}, {pet.owner.profile?.colonia}, CP{" "}
-              {pet.owner.profile?.postalCode}
-            </div>
-          </dl>
-        </section>
-      </div>
-      {deceased ? (
-        <section className="card p-4 mt-6">
-          <h2 className="font-semibold text-center">Collage de {pet.name}</h2>
-          <p className="text-sm text-ink-secondary text-center mt-1">
-            Fotos guardadas de tu mascota.
-          </p>
-          <div className="angel-collage mt-4">
-            {collagePhotos.map(({ shot, photo }, index) => (
-              <figure key={shot.key} className={`angel-collage-item angel-collage-item-${index + 1}`}>
-                <AngelPortrait src={photo!.filePath} alt={shot.label} size={index === 0 ? "lg" : "md"} />
-                <figcaption className="text-xs mt-1 text-center">{shot.label}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
+      {canEdit ? (
+        <>
+          <PetFichaEditor
+            pet={{
+              id: pet.id,
+              name: pet.name,
+              species: pet.species,
+              breed: pet.breed,
+              sex: pet.sex,
+              ageYears: pet.ageYears,
+              color: pet.color,
+              marks: pet.marks,
+              sterilized: pet.sterilized,
+              vaccines: pet.vaccines,
+              microchip: pet.microchip,
+              photos: pet.photos.map((photo) => ({ shotType: photo.shotType, filePath: photo.filePath })),
+            }}
+          />
+          <section className="card p-4 mt-4">
+            <h2 className="font-semibold">Dueño</h2>
+            <dl className="mt-3 text-sm space-y-1">
+              <div>{pet.owner.fullName}</div>
+              <div>Teléfono: {pet.owner.phone}</div>
+              <div className="break-words">
+                {pet.owner.profile?.street} {pet.owner.profile?.extNumber}, {pet.owner.profile?.colonia}, CP{" "}
+                {pet.owner.profile?.postalCode}
+              </div>
+            </dl>
+          </section>
+        </>
       ) : (
-        <section className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-3">
-          {PHOTO_SHOTS.map((shot) => {
-            const photo = pet.photos.find((p) => p.shotType === shot.key);
-            return (
-              <figure key={shot.key} className="card p-2">
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo.filePath} alt={shot.label} className="w-full h-28 object-cover" />
-                ) : null}
-                <figcaption className="text-xs mt-1">{shot.label}</figcaption>
-              </figure>
-            );
-          })}
-        </section>
+        <>
+          <div className="grid md:grid-cols-2 gap-4 mt-6">
+            <section className="card p-4">
+              <h2 className="font-semibold">Datos de la mascota</h2>
+              <dl className="mt-3 text-sm space-y-1">
+                <div>Sexo: {pet.sex === "MACHO" ? "Macho" : "Hembra"}</div>
+                <div>
+                  Edad: {pet.ageYears} {pet.ageYears === 1 ? "año" : "años"}
+                </div>
+                <div>Color: {pet.color}</div>
+                <div>Señas: {pet.marks}</div>
+                <div>Esterilizado: {pet.sterilized ? "Sí" : "No"}</div>
+                <div>Vacunas: {pet.vaccines}</div>
+                <div>Microchip: {pet.microchip || "No registrado"}</div>
+              </dl>
+            </section>
+            <section className="card p-4">
+              <h2 className="font-semibold">Dueño</h2>
+              <dl className="mt-3 text-sm space-y-1">
+                <div>{pet.owner.fullName}</div>
+                <div>Teléfono: {pet.owner.phone}</div>
+                <div className="break-words">
+                  {pet.owner.profile?.street} {pet.owner.profile?.extNumber}, {pet.owner.profile?.colonia}, CP{" "}
+                  {pet.owner.profile?.postalCode}
+                </div>
+              </dl>
+            </section>
+          </div>
+          {deceased ? (
+            <section className="card p-4 mt-6">
+              <h2 className="font-semibold text-center">Collage de {pet.name}</h2>
+              <p className="text-sm text-ink-secondary text-center mt-1">
+                Fotos guardadas de tu mascota.
+              </p>
+              <div className="angel-collage mt-4">
+                {collagePhotos.map(({ shot, photo }, index) => (
+                  <figure key={shot.key} className={`angel-collage-item angel-collage-item-${index + 1}`}>
+                    <AngelPortrait src={photo!.filePath} alt={shot.label} size={index === 0 ? "lg" : "md"} />
+                    <figcaption className="text-xs mt-1 text-center">{shot.label}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-3">
+              {PHOTO_SHOTS.map((shot) => {
+                const photo = pet.photos.find((p) => p.shotType === shot.key);
+                return (
+                  <figure key={shot.key} className="card p-2">
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo.filePath} alt={shot.label} className="w-full h-28 object-cover" />
+                    ) : null}
+                    <figcaption className="text-xs mt-1">{shot.label}</figcaption>
+                  </figure>
+                );
+              })}
+            </section>
+          )}
+        </>
       )}
     </div>
   );
