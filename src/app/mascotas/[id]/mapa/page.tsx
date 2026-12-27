@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { MapboxMap } from "@/components/MapboxMap";
@@ -13,6 +13,7 @@ export default async function MapaMascotaPage({ params }: { params: Promise<{ id
   if (!pet?.owner.profile) notFound();
   if (pet.status === "FALLECIDA" && pet.ownerId !== user.id) notFound();
   if (pet.status !== "FALLECIDA" && user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
+  if (pet.status === "FALLECIDA") redirect(`/mascotas/${pet.id}/carnet`);
 
   return (
     <div>

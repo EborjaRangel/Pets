@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requirePetAccess } from "@/lib/petAccess";
 import { PetVaccinesForm } from "@/components/PetVaccinesForm";
@@ -8,6 +9,7 @@ import { formatDateOnly } from "@/lib/datetime";
 export default async function VacunasPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { pet, canEdit } = await requirePetAccess(id);
+  if (pet.status === "FALLECIDA") redirect(`/mascotas/${pet.id}/carnet`);
   const records = await prisma.petVaccineRecord.findMany({
     where: { petId: pet.id },
     orderBy: [{ appliedDate: "desc" }, { createdAt: "desc" }],
