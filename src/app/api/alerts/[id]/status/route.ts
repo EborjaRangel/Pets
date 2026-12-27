@@ -16,7 +16,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!["ABIERTA", "EN_SEGUIMIENTO", "RECUPERADA", "CERRADA"].includes(status)) {
       return NextResponse.json({ error: "Estado inválido." }, { status: 400 });
     }
-    await prisma.lostAlert.update({ where: { id }, data: { status: status as typeof alert.status } });
+    const recoveredAt =
+      status === "RECUPERADA"
+        ? (alert.recoveredAt ?? new Date())
+        : status === "ABIERTA" || status === "EN_SEGUIMIENTO"
+          ? null
+          : alert.recoveredAt;
+    await prisma.lostAlert.update({
+      where: { id },
+      data: { status: status as typeof alert.status, recoveredAt },
+    });
     if (status === "RECUPERADA" || status === "CERRADA") {
       await prisma.pet.update({ where: { id: alert.petId }, data: { status: "ACTIVA" } });
     }

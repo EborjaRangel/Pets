@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { MapboxMap } from "@/components/MapboxMap";
+import { alertRecoveryAt, formatSightingDateTime } from "@/lib/datetime";
 
 export default async function AlertaPublicaPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -14,6 +15,7 @@ export default async function AlertaPublicaPage({ params }: { params: Promise<{ 
   if (!alert) notFound();
   const photo = alert.pet.photos.find((p) => p.shotType === "FRONTAL") ?? alert.pet.photos[0];
   const canFollow = user.role === "ADMIN" || alert.reporterId === user.id;
+  const recoveredAt = alertRecoveryAt(alert);
 
   return (
     <div className="w-full max-w-3xl">
@@ -21,6 +23,10 @@ export default async function AlertaPublicaPage({ params }: { params: Promise<{ 
       <p className="text-ink-secondary mt-1">
         {alert.pet.species === "PERRO" ? "Perro" : "Gato"} · {alert.pet.color} · {alert.coloniaHint}
       </p>
+      <p className="text-sm mt-2">Extravío: {formatSightingDateTime(alert.createdAt)}</p>
+      {recoveredAt ? (
+        <p className="text-sm">Recuperación: {formatSightingDateTime(recoveredAt)}</p>
+      ) : null}
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photo.filePath} alt={alert.pet.name} className="mt-4 w-full max-w-48 h-48 object-cover border border-line" />

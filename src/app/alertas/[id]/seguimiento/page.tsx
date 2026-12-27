@@ -5,6 +5,7 @@ import { persistAlertTrack } from "@/lib/alertTrack";
 import { AlertTracking } from "@/components/AlertTracking";
 import { SeguimientoActions } from "@/components/SeguimientoActions";
 import { SightingList } from "@/components/SightingList";
+import { alertRecoveryAt, formatSightingDateTime } from "@/lib/datetime";
 
 export default async function SeguimientoPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -33,11 +34,16 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ id
   } catch {
     track = null;
   }
+  const recoveredAt = alertRecoveryAt(alert);
 
   return (
     <div>
       <h1 className="text-2xl font-semibold break-words">Seguimiento de {alert.pet.name}</h1>
       <p className="text-ink-secondary mt-1">Estado: {alert.status}</p>
+      <p className="text-sm mt-1">Extravío: {formatSightingDateTime(alert.createdAt)}</p>
+      {recoveredAt ? (
+        <p className="text-sm">Recuperación: {formatSightingDateTime(recoveredAt)}</p>
+      ) : null}
       <div className="mt-4">
         <AlertTracking
           lost={{ lat: alert.lat, lng: alert.lng, at: alert.createdAt.toISOString() }}

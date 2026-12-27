@@ -7,7 +7,12 @@ export const metadata: Metadata = {
   title: "PetLink",
   description: "Registro municipal gratuito de perros y gatos de la Alcaldía Coyoacán",
   icons: {
-    icon: "/logo-perro-cara.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/logo-perro-cara.png", type: "image/png" },
+    ],
+    apple: "/logo-perro-cara.png",
+    shortcut: "/favicon.ico",
   },
 };
 

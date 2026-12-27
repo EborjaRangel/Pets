@@ -9,3 +9,13 @@ export function formatSightingDateTime(value: Date | string) {
     hour12: false,
   }).format(new Date(value));
 }
+
+export function alertRecoveryAt(alert: {
+  status: string;
+  recoveredAt: Date | null;
+  updatedAt: Date;
+}) {
+  if (alert.recoveredAt) return alert.recoveredAt;
+  if (alert.status === "RECUPERADA") return alert.updatedAt;
+  return null;
+}
