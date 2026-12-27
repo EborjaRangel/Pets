@@ -39,6 +39,10 @@ yarn-error.log*
 !/public/uploads/seed/**
 /src/generated
 /storage/mail-outbox/*
+/storage/*.dump
+/storage/*.json
+/scripts/copy-db-to-railway.mjs
+/scripts/set-vercel-env.mjs
 
 # vercel
 .vercel

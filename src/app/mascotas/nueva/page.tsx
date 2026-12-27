@@ -1,21 +1,76 @@
 "use client";
 
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form, Field, ErrorMessage, useFormikContext } from "formik";
 import * as Yup from "yup";
 import { PHOTO_SHOTS } from "@/lib/shots";
+import { breedsForSpecies, isValidBreed } from "@/lib/breeds";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
+
+type PetFormValues = {
+  name: string;
+  species: "PERRO" | "GATO";
+  breed: string;
+  sex: "MACHO" | "HEMBRA";
+  ageYears: number;
+  color: string;
+  marks: string;
+  sterilized: boolean;
+  vaccines: string;
+  microchip: string;
+};
 
 const schema = Yup.object({
   name: Yup.string().required("El nombre es obligatorio"),
   species: Yup.mixed<"PERRO" | "GATO">().oneOf(["PERRO", "GATO"]).required(),
-  breed: Yup.string().required("La raza es obligatoria"),
+  breed: Yup.string()
+    .required("La raza es obligatoria")
+    .test("species-breed", "Selecciona una raza de la lista", function (value) {
+      return isValidBreed(this.parent.species, value ?? "");
+    }),
   sex: Yup.mixed<"MACHO" | "HEMBRA">().oneOf(["MACHO", "HEMBRA"]).required(),
   ageYears: Yup.number().min(0).max(30).required("La edad es obligatoria"),
   color: Yup.string().required("El color es obligatorio"),
   marks: Yup.string().required("Las señas son obligatorias"),
   vaccines: Yup.string().required("Indica las vacunas"),
 });
+
+function SpeciesAndBreedFields() {
+  const { values, setFieldValue } = useFormikContext<PetFormValues>();
+  const breeds = breedsForSpecies(values.species);
+
+  return (
+    <>
+      <label className="text-sm">
+        Especie
+        <Field
+          as="select"
+          className="field mt-1"
+          name="species"
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+            void setFieldValue("species", event.target.value);
+            void setFieldValue("breed", "");
+          }}
+        >
+          <option value="PERRO">Perro</option>
+          <option value="GATO">Gato</option>
+        </Field>
+      </label>
+      <label className="text-sm">
+        Raza
+        <Field as="select" className="field mt-1" name="breed">
+          <option value="">Selecciona</option>
+          {breeds.map((breed) => (
+            <option key={breed} value={breed}>
+              {breed}
+            </option>
+          ))}
+        </Field>
+        <ErrorMessage className="text-danger text-xs" name="breed" component="div" />
+      </label>
+    </>
+  );
+}
 
 export default function NuevaMascotaPage() {
   const router = useRouter();
@@ -67,17 +122,7 @@ export default function NuevaMascotaPage() {
             <Field className="field mt-1" name="name" />
             <ErrorMessage className="text-danger text-xs" name="name" component="div" />
           </label>
-          <label className="text-sm">
-            Especie
-            <Field as="select" className="field mt-1" name="species">
-              <option value="PERRO">Perro</option>
-              <option value="GATO">Gato</option>
-            </Field>
-          </label>
-          <label className="text-sm">
-            Raza
-            <Field className="field mt-1" name="breed" />
-          </label>
+          <SpeciesAndBreedFields />
           <label className="text-sm">
             Sexo
             <Field as="select" className="field mt-1" name="sex">

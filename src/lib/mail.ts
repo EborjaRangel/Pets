@@ -25,7 +25,11 @@ async function saveDevCopy(input: MailInput) {
 }
 
 export async function sendMail(input: MailInput) {
-  await saveDevCopy(input);
+  try {
+    await saveDevCopy(input);
+  } catch {
+    // En Vercel el disco es de solo lectura; el correo sale por SMTP.
+  }
 
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();

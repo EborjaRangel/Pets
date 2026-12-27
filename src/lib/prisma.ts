@@ -4,10 +4,22 @@ import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefined };
 
+function normalizeDatabaseUrl(url: string) {
+  if (!url) return url;
+  if (!/rlwy\.net|sslmode=require/i.test(url)) return url;
+  const next = new URL(url);
+  next.searchParams.set("uselibpqcompat", "true");
+  next.searchParams.set("sslmode", "require");
+  return next.toString();
+}
+
 function createPrismaClient() {
+  const connectionString = normalizeDatabaseUrl(process.env.DATABASE_URL ?? "");
+  const needsSsl = /rlwy\.net|sslmode=require/i.test(connectionString);
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 10,
+    connectionString,
+    max: process.env.NODE_ENV === "production" ? 1 : 10,
+    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
   });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });

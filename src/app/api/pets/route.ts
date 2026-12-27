@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { saveUpload } from "@/lib/uploads";
 import { buildFolio } from "@/lib/folio";
 import { PHOTO_SHOTS } from "@/lib/shots";
+import { isValidBreed } from "@/lib/breeds";
 
 export async function POST(req: Request) {
   try {
@@ -16,6 +17,11 @@ export async function POST(req: Request) {
     const species = String(form.get("species") ?? "");
     if (species !== "PERRO" && species !== "GATO") {
       return NextResponse.json({ error: "Solo se registran perros y gatos." }, { status: 400 });
+    }
+
+    const breed = String(form.get("breed") ?? "").trim();
+    if (!isValidBreed(species, breed)) {
+      return NextResponse.json({ error: "Selecciona una raza de la lista." }, { status: 400 });
     }
 
     const files = PHOTO_SHOTS.map((shot) => form.get(shot.key));
@@ -36,7 +42,7 @@ export async function POST(req: Request) {
           folio: buildFolio(species),
           name: String(form.get("name") ?? "").trim(),
           species,
-          breed: String(form.get("breed") ?? "").trim(),
+          breed,
           sex: String(form.get("sex") ?? "MACHO") === "HEMBRA" ? "HEMBRA" : "MACHO",
           ageYears: Number(form.get("ageYears") ?? 0),
           color: String(form.get("color") ?? "").trim(),

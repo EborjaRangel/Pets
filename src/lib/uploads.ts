@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
+import { prisma } from "@/lib/prisma";
 
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -14,9 +15,26 @@ export async function saveUpload(file: File, folder: string) {
 
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
   const filename = `${randomUUID()}.${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads", folder);
-  await mkdir(dir, { recursive: true });
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(dir, filename), buffer);
+
+  await prisma.storedUpload.create({
+    data: {
+      folder,
+      filename,
+      mimeType: file.type,
+      bytes: buffer,
+    },
+  });
+
+  if (!process.env.VERCEL) {
+    try {
+      const dir = path.join(process.cwd(), "public", "uploads", folder);
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, filename), buffer);
+    } catch {
+      // En disco local la copia es opcional; la foto ya quedó en PostgreSQL.
+    }
+  }
+
   return `/uploads/${folder}/${filename}`;
 }
