@@ -66,18 +66,18 @@ function LoginForm() {
             <ErrorMessage className="text-danger text-xs" name="password" component="div" />
           </label>
           {error ? <p className="text-danger text-sm">{error}</p> : null}
-          <button className="btn-primary" type="submit">
-            Entrar
-          </button>
           <Link href="/recuperar" className="text-outlook text-sm">
             Recuperar contraseña
           </Link>
+          <button className="btn-primary" type="submit">
+            Entrar
+          </button>
         </Form>
       </Formik>
       <p className="text-xs text-ink-secondary mt-4 break-words">
         Demo: admin@coyoacan.gob.mx / Admin123! · ana@ejemplo.mx / Dueno123!
       </p>
-      <Link href="/registro" className="text-outlook text-sm mt-2 inline-block">
+      <Link href="/registro" className="text-outlook text-sm mt-2 inline-block font-bold">
         Crear cuenta
       </Link>
     </div>
