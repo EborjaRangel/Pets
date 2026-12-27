@@ -13,7 +13,7 @@ export default async function ConsultasPage({ params }: { params: Promise<{ id: 
   });
 
   return (
-    <div className="w-full max-w-xl">
+    <div className="w-full max-w-3xl">
       <p className="text-outlook font-semibold">{pet.folio}</p>
       <h1 className="text-2xl font-semibold break-words">Consultas y tratamientos de {pet.name}</h1>
       {canEdit ? <PetCareForm petId={pet.id} /> : null}
@@ -22,9 +22,17 @@ export default async function ConsultasPage({ params }: { params: Promise<{ id: 
         <ul className="mt-3 space-y-3">
           {records.map((record) => (
             <li key={record.id} className="card p-4">
-              <p className="font-semibold">{record.kind === "CONSULTA" ? "Consulta" : "Tratamiento"}</p>
-              <p className="text-sm text-ink-secondary">{formatDateOnly(record.careDate)}</p>
-              <p className="text-sm mt-2 whitespace-pre-wrap">{record.description}</p>
+              <p className="text-sm text-ink-secondary">Fecha del tratamiento: {formatDateOnly(record.careDate)}</p>
+              <div className="mt-3 grid sm:grid-cols-2 gap-3">
+                <div>
+                  <p className="font-semibold">Diagnóstico</p>
+                  <p className="text-sm mt-1 whitespace-pre-wrap">{record.diagnosis || record.description}</p>
+                </div>
+                <div>
+                  <p className="font-semibold">Tratamiento</p>
+                  <p className="text-sm mt-1 whitespace-pre-wrap">{record.treatment || "Sin tratamiento registrado"}</p>
+                </div>
+              </div>
             </li>
           ))}
         </ul>

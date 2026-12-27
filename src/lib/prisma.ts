@@ -29,7 +29,8 @@ function clientIsCurrent(client: PrismaClient | undefined) {
   return (
     typeof client?.storedUpload?.create === "function" &&
     typeof client?.alertTrack?.upsert === "function" &&
-    typeof client?.petCareRecord?.create === "function"
+    typeof client?.petCareRecord?.create === "function" &&
+    typeof client?.petVaccineRecord?.create === "function"
   );
 }
 

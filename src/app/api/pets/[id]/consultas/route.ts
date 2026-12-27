@@ -18,25 +18,27 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     const body = await req.json();
-    const kind = String(body.kind ?? "").trim();
     const careDate = String(body.careDate ?? "").trim();
-    const description = String(body.description ?? "").trim();
-    if (kind !== "CONSULTA" && kind !== "TRATAMIENTO") {
-      return NextResponse.json({ error: "Elige consulta o tratamiento." }, { status: 400 });
-    }
+    const diagnosis = String(body.diagnosis ?? "").trim();
+    const treatment = String(body.treatment ?? "").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(careDate)) {
-      return NextResponse.json({ error: "Indica la fecha." }, { status: 400 });
+      return NextResponse.json({ error: "Indica la fecha del tratamiento." }, { status: 400 });
     }
-    if (!description) {
-      return NextResponse.json({ error: "Describe la consulta o el tratamiento." }, { status: 400 });
+    if (!diagnosis) {
+      return NextResponse.json({ error: "Indica el diagnóstico." }, { status: 400 });
+    }
+    if (!treatment) {
+      return NextResponse.json({ error: "Indica el tratamiento." }, { status: 400 });
     }
 
     await prisma.petCareRecord.create({
       data: {
         petId: id,
-        kind,
+        kind: "TRATAMIENTO",
         careDate: new Date(`${careDate}T00:00:00Z`),
-        description,
+        diagnosis,
+        treatment,
+        description: `${diagnosis} · ${treatment}`,
       },
     });
     return NextResponse.json({ ok: true });

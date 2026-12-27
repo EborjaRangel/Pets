@@ -123,6 +123,7 @@ model Pet {
   photos PetPhoto[]
   alerts LostAlert[]
   careRecords PetCareRecord[]
+  vaccineRecords PetVaccineRecord[]
 
   @@index([ownerId])
   @@index([status])
@@ -136,6 +137,8 @@ model PetCareRecord {
   kind        CareKind
   careDate    DateTime @map("care_date") @db.Date
   description String
+  diagnosis   String   @default("")
+  treatment   String   @default("")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -143,6 +146,20 @@ model PetCareRecord {
 
   @@index([petId, careDate])
   @@map("pet_care_records")
+}
+
+model PetVaccineRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  petId       String   @map("pet_id") @db.Uuid
+  vaccine     String
+  appliedDate DateTime @map("applied_date") @db.Date
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, appliedDate])
+  @@map("pet_vaccine_records")
 }
 
 model PetPhoto {
