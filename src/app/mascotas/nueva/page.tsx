@@ -6,8 +6,7 @@ import Image from "next/image";
 import { PHOTO_SHOTS } from "@/lib/shots";
 import { breedImageSrc, breedsForSpecies, isValidBreed } from "@/lib/breeds";
 import { compressImageFile } from "@/lib/compressImage";
-import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 
 type PetFormValues = {
   name: string;
@@ -31,11 +30,31 @@ const schema = Yup.object({
       return isValidBreed(this.parent.species, value ?? "");
     }),
   sex: Yup.mixed<"MACHO" | "HEMBRA">().oneOf(["MACHO", "HEMBRA"]).required(),
-  ageYears: Yup.number().min(0).max(30).required("La edad es obligatoria"),
+  ageYears: Yup.number()
+    .typeError("La edad es obligatoria")
+    .min(0, "La edad no puede ser negativa")
+    .max(30, "Revisa la edad")
+    .required("La edad es obligatoria"),
   color: Yup.string().required("El color es obligatorio"),
   marks: Yup.string().required("Las señas son obligatorias"),
   vaccines: Yup.string().required("Indica las vacunas"),
 });
+
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string) {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        window.clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 function SpeciesAndBreedFields() {
   const { values, setFieldValue } = useFormikContext<PetFormValues>();
@@ -87,11 +106,20 @@ function SpeciesAndBreedFields() {
 }
 
 export default function NuevaMascotaPage() {
-  const router = useRouter();
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  const preparedPhotos = useRef<Record<string, Promise<File>>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [preparing, setPreparing] = useState(0);
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [previews, setPreviews] = useState<Record<string, string>>({});
+
+  function showError(message: string) {
+    setError(message);
+    window.setTimeout(() => {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+  }
 
   return (
     <div className="w-full max-w-3xl card page-card">
@@ -115,23 +143,37 @@ export default function NuevaMascotaPage() {
           setError("");
           const missing = PHOTO_SHOTS.some((shot) => !files[shot.key]);
           if (missing) {
-            setError("Debes subir las 5 fotos.");
+            showError("Debes subir las 5 fotos.");
             return;
           }
           setSaving(true);
+          let savedId = "";
           try {
             const form = new FormData();
             Object.entries(values).forEach(([key, value]) => form.set(key, String(value)));
-            for (const shot of PHOTO_SHOTS) {
-              const original = files[shot.key];
-              if (!original) {
-                setError("Debes subir las 5 fotos.");
-                return;
-              }
-              const compressed = await compressImageFile(original);
-              form.set(shot.key, compressed);
+            const compressedPhotos = await withTimeout(
+              Promise.all(
+                PHOTO_SHOTS.map(async (shot) => {
+                  const original = files[shot.key];
+                  if (!original) {
+                    throw new Error("Debes subir las 5 fotos.");
+                  }
+                  const pending = preparedPhotos.current[shot.key] ?? compressImageFile(original);
+                  preparedPhotos.current[shot.key] = pending;
+                  return [shot.key, await pending] as const;
+                }),
+              ),
+              25000,
+              "Las fotos tardaron demasiado en prepararse. Intenta de nuevo con JPG o PNG.",
+            );
+            for (const [key, compressed] of compressedPhotos) {
+              form.set(key, compressed);
             }
-            const res = await fetch("/api/pets", { method: "POST", body: form });
+            const res = await withTimeout(
+              fetch("/api/pets", { method: "POST", body: form, credentials: "same-origin" }),
+              45000,
+              "El guardado tardó demasiado. Revisa tu conexión e inténtalo de nuevo.",
+            );
             const payload = await res.text();
             let data: { id?: string; error?: string } = {};
             try {
@@ -139,8 +181,12 @@ export default function NuevaMascotaPage() {
             } catch {
               data = {};
             }
+            if (res.redirected || payload.includes("/login")) {
+              showError("Tu sesión expiró. Vuelve a entrar y guarda la ficha otra vez.");
+              return;
+            }
             if (!res.ok || !data.id) {
-              setError(
+              showError(
                 data.error ??
                   (res.status === 413
                     ? "Las fotos pesan demasiado. Intenta de nuevo con fotos más ligeras."
@@ -148,15 +194,16 @@ export default function NuevaMascotaPage() {
               );
               return;
             }
-            router.push(`/mascotas/${data.id}`);
+            savedId = data.id;
+            window.location.assign(`/mascotas/${data.id}`);
           } catch (submitError) {
-            setError(
+            showError(
               submitError instanceof Error
                 ? submitError.message
                 : "No se pudo guardar la ficha. Revisa tu conexión e inténtalo de nuevo.",
             );
           } finally {
-            setSaving(false);
+            if (!savedId) setSaving(false);
           }
         }}
       >
@@ -177,18 +224,22 @@ export default function NuevaMascotaPage() {
           <label className="text-sm">
             Edad (años)
             <Field className="field mt-1" name="ageYears" type="number" />
+            <ErrorMessage className="text-danger text-xs" name="ageYears" component="div" />
           </label>
           <label className="text-sm">
             Color
             <Field className="field mt-1" name="color" />
+            <ErrorMessage className="text-danger text-xs" name="color" component="div" />
           </label>
           <label className="text-sm md:col-span-2">
             Señas particulares
             <Field className="field mt-1" name="marks" />
+            <ErrorMessage className="text-danger text-xs" name="marks" component="div" />
           </label>
           <label className="text-sm md:col-span-2">
             Vacunas
             <Field className="field mt-1" name="vaccines" />
+            <ErrorMessage className="text-danger text-xs" name="vaccines" component="div" />
           </label>
           <label className="text-sm">
             Microchip (opcional)
@@ -212,6 +263,18 @@ export default function NuevaMascotaPage() {
                     if (prev[shot.key]) URL.revokeObjectURL(prev[shot.key]);
                     return { ...prev, [shot.key]: file ? URL.createObjectURL(file) : "" };
                   });
+                  if (!file) {
+                    delete preparedPhotos.current[shot.key];
+                    return;
+                  }
+                  setPreparing((count) => count + 1);
+                  const pending = compressImageFile(file).finally(() => {
+                    setPreparing((count) => Math.max(0, count - 1));
+                  });
+                  preparedPhotos.current[shot.key] = pending;
+                  void pending.catch(() => {
+                    delete preparedPhotos.current[shot.key];
+                  });
                 }}
               />
               {previews[shot.key] ? (
@@ -225,9 +288,13 @@ export default function NuevaMascotaPage() {
               ) : null}
             </label>
           ))}
-          {error ? <p className="text-danger text-sm md:col-span-2">{error}</p> : null}
+          {error ? (
+            <p ref={errorRef} className="text-danger text-sm md:col-span-2">
+              {error}
+            </p>
+          ) : null}
           <button className="btn-primary md:col-span-2" type="submit" disabled={saving}>
-            {saving ? "Guardando..." : "Guardar ficha"}
+            {saving ? "Guardando..." : preparing > 0 ? "Preparando fotos..." : "Guardar ficha"}
           </button>
         </Form>
       </Formik>

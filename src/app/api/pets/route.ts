@@ -7,6 +7,7 @@ import { PHOTO_SHOTS } from "@/lib/shots";
 import { isValidBreed } from "@/lib/breeds";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   try {
@@ -31,11 +32,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Debes subir las 5 fotos de la mascota." }, { status: 400 });
     }
 
-    const saved: { shotType: (typeof PHOTO_SHOTS)[number]["key"]; filePath: string }[] = [];
-    for (let i = 0; i < PHOTO_SHOTS.length; i += 1) {
-      const filePath = await saveUpload(files[i] as File, "pets");
-      saved.push({ shotType: PHOTO_SHOTS[i].key, filePath });
-    }
+    const saved = await Promise.all(
+      PHOTO_SHOTS.map(async (shot, index) => ({
+        shotType: shot.key,
+        filePath: await saveUpload(files[index] as File, "pets"),
+      })),
+    );
 
     const pet = await prisma.$transaction(async (tx) => {
       const created = await tx.pet.create({

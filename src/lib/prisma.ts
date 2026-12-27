@@ -18,7 +18,7 @@ function createPrismaClient() {
   const needsSsl = /rlwy\.net|sslmode=require/i.test(connectionString);
   const pool = new Pool({
     connectionString,
-    max: process.env.NODE_ENV === "production" ? 1 : 10,
+    max: process.env.NODE_ENV === "production" ? 5 : 10,
     ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
   });
   const adapter = new PrismaPg(pool);
@@ -26,7 +26,10 @@ function createPrismaClient() {
 }
 
 function clientIsCurrent(client: PrismaClient | undefined) {
-  return typeof client?.storedUpload?.create === "function";
+  return (
+    typeof client?.storedUpload?.create === "function" &&
+    typeof client?.alertTrack?.upsert === "function"
+  );
 }
 
 export const prisma = clientIsCurrent(globalForPrisma.prisma)

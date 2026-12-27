@@ -150,6 +150,7 @@ model LostAlert {
   sightings Sighting[]
   updates   AlertUpdate[]
   notifications Notification[]
+  track     AlertTrack?
 
   @@index([status, createdAt])
   @@index([reporterId])
@@ -217,6 +218,67 @@ model ColoniaCoyoacan {
   @@unique([postalCode, name])
   @@index([postalCode])
   @@map("colonias_coyoacan")
+}
+
+model AlertTrack {
+  id              String   @id @default(uuid()) @db.Uuid
+  alertId         String   @unique @map("alert_id") @db.Uuid
+  fingerprint     String
+  path            Json
+  totalDistanceM  Float    @map("total_distance_m")
+  totalElapsedMs  Float    @map("total_elapsed_ms")
+  source          String
+  computedAt      DateTime @default(now()) @map("computed_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  alert    LostAlert           @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  points   AlertTrackPoint[]
+  segments AlertTrackSegment[]
+
+  @@map("alert_tracks")
+}
+
+model AlertTrackPoint {
+  id         String   @id @default(uuid()) @db.Uuid
+  trackId    String   @map("track_id") @db.Uuid
+  sequence   Int
+  kind       String
+  sightingId String?  @map("sighting_id") @db.Uuid
+  label      String
+  lat        Float
+  lng        Float
+  at         DateTime @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  track AlertTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([trackId, sequence])
+  @@index([sightingId])
+  @@map("alert_track_points")
+}
+
+model AlertTrackSegment {
+  id             String   @id @default(uuid()) @db.Uuid
+  trackId        String   @map("track_id") @db.Uuid
+  sequence       Int
+  fromLabel      String   @map("from_label")
+  toLabel        String   @map("to_label")
+  fromLat        Float    @map("from_lat")
+  fromLng        Float    @map("from_lng")
+  toLat          Float    @map("to_lat")
+  toLng          Float    @map("to_lng")
+  fromAt         DateTime @map("from_at") @db.Timestamptz(6)
+  toAt           DateTime @map("to_at") @db.Timestamptz(6)
+  distanceMeters Float    @map("distance_meters")
+  elapsedMs      Float    @map("elapsed_ms")
+  source         String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  track AlertTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([trackId, sequence])
+  @@map("alert_track_segments")
 }
 
 model StoredUpload {

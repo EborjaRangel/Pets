@@ -33,7 +33,25 @@ async function loadDrawable(file: File) {
   }
 }
 
+function drawableSize(drawable: ImageBitmap | HTMLImageElement) {
+  return {
+    width: "naturalWidth" in drawable ? drawable.naturalWidth : drawable.width,
+    height: "naturalHeight" in drawable ? drawable.naturalHeight : drawable.height,
+  };
+}
+
 export async function compressImageFile(file: File) {
+  if (file.type === "image/jpeg" && file.size <= TARGET_BYTES) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const fits = bitmap.width <= MAX_EDGE && bitmap.height <= MAX_EDGE;
+      bitmap.close();
+      if (fits) return file;
+    } catch {
+      // Si no se puede medir, se recomprime abajo.
+    }
+  }
+
   let drawable: ImageBitmap | HTMLImageElement;
   try {
     drawable = await loadDrawable(file);
@@ -41,12 +59,28 @@ export async function compressImageFile(file: File) {
     throw new Error("No se pudo leer una de las fotos. Usa JPG, PNG o una foto del celular.");
   }
 
-  const width = "naturalWidth" in drawable ? drawable.naturalWidth : drawable.width;
-  const height = "naturalHeight" in drawable ? drawable.naturalHeight : drawable.height;
+  const { width, height } = drawableSize(drawable);
   const scale = Math.min(1, MAX_EDGE / Math.max(width, height, 1));
+  const targetWidth = Math.max(1, Math.round(width * scale));
+  const targetHeight = Math.max(1, Math.round(height * scale));
+
+  if ("close" in drawable && scale < 1) {
+    try {
+      const resized = await createImageBitmap(drawable, {
+        resizeWidth: targetWidth,
+        resizeHeight: targetHeight,
+        resizeQuality: "medium",
+      });
+      drawable.close();
+      drawable = resized;
+    } catch {
+      // Si el navegador no redimensiona el bitmap, el canvas lo hace después.
+    }
+  }
+
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width * scale));
-  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
   const context = canvas.getContext("2d");
   if (!context) {
     throw new Error("No se pudo preparar la foto.");
@@ -54,7 +88,7 @@ export async function compressImageFile(file: File) {
   context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
   if ("close" in drawable) drawable.close();
 
-  let quality = 0.82;
+  let quality = 0.8;
   let blob = await canvasToJpeg(canvas, quality);
   while (blob.size > TARGET_BYTES && quality > 0.5) {
     quality -= 0.1;

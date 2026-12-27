@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { saveUpload } from "@/lib/uploads";
+import { persistAlertTrack } from "@/lib/alertTrack";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -40,6 +42,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         note: "Nuevo avistamiento recibido.",
       },
     });
+    try {
+      await persistAlertTrack(alert.id);
+    } catch {
+      // El avistamiento ya quedó guardado; el seguimiento recalcula el tracking al abrirse.
+    }
     return NextResponse.json({ id: sighting.id });
   } catch (error) {
     const message = error instanceof Error ? error.message : "No se pudo guardar el avistamiento.";

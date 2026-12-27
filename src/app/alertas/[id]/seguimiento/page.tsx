@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
-import { MapboxMap } from "@/components/MapboxMap";
+import { persistAlertTrack } from "@/lib/alertTrack";
+import { AlertTracking } from "@/components/AlertTracking";
 import { SeguimientoActions } from "@/components/SeguimientoActions";
 import { SightingList } from "@/components/SightingList";
 
@@ -26,16 +27,21 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ id
     );
   }
 
+  let track = null;
+  try {
+    track = await persistAlertTrack(alert.id);
+  } catch {
+    track = null;
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-semibold break-words">Seguimiento de {alert.pet.name}</h1>
       <p className="text-ink-secondary mt-1">Estado: {alert.status}</p>
       <div className="mt-4">
-        <MapboxMap
-          markers={[
-            { lat: alert.lat, lng: alert.lng, color: "#d13438", label: "Extravío" },
-            ...alert.sightings.map((s) => ({ lat: s.lat, lng: s.lng, color: "#0078d4", label: "Avistamiento" })),
-          ]}
+        <AlertTracking
+          lost={{ lat: alert.lat, lng: alert.lng, at: alert.createdAt.toISOString() }}
+          track={track}
         />
       </div>
       <SeguimientoActions alertId={alert.id} />

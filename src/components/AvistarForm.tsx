@@ -3,7 +3,7 @@
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MapboxMap } from "@/components/MapboxMap";
 import { compressImageFile } from "@/lib/compressImage";
 import { formatSightingDateTime } from "@/lib/datetime";
@@ -16,6 +16,7 @@ export function AvistarForm({ alertId }: { alertId: string }) {
   const [photoAt, setPhotoAt] = useState<Date | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const preparedPhoto = useRef<Promise<File> | null>(null);
 
   return (
     <Formik
@@ -29,7 +30,7 @@ export function AvistarForm({ alertId }: { alertId: string }) {
         setError("");
         setSaving(true);
         try {
-          const compressed = await compressImageFile(photo);
+          const compressed = await (preparedPhoto.current ?? compressImageFile(photo));
           const form = new FormData();
           form.set("comment", values.comment);
           form.set("lat", String(picked.lat));
@@ -81,6 +82,10 @@ export function AvistarForm({ alertId }: { alertId: string }) {
               const file = event.target.files?.[0] ?? null;
               setPhoto(file);
               setPhotoAt(file ? new Date() : null);
+              preparedPhoto.current = file ? compressImageFile(file) : null;
+              void preparedPhoto.current?.catch(() => {
+                preparedPhoto.current = null;
+              });
               setPreviewUrl((current) => {
                 if (current) URL.revokeObjectURL(current);
                 return file ? URL.createObjectURL(file) : "";

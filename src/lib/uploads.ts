@@ -14,11 +14,22 @@ export async function saveUpload(file: File, folder: string) {
   const input = Buffer.from(await file.arrayBuffer());
   let bytes: Buffer;
   try {
-    bytes = await sharp(input)
-      .rotate()
-      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 82 })
-      .toBuffer();
+    const meta = await sharp(input, { failOn: "none" }).metadata();
+    const alreadyReady =
+      meta.format === "jpeg" &&
+      (meta.width ?? 0) > 0 &&
+      (meta.height ?? 0) > 0 &&
+      (meta.width ?? 0) <= 1600 &&
+      (meta.height ?? 0) <= 1600 &&
+      (!meta.orientation || meta.orientation === 1) &&
+      input.length <= 900_000;
+    bytes = alreadyReady
+      ? input
+      : await sharp(input)
+          .rotate()
+          .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+          .jpeg({ quality: 82 })
+          .toBuffer();
   } catch {
     throw new Error("Solo se permiten fotos JPG, PNG, WEBP o fotos del celular.");
   }
