@@ -36,6 +36,11 @@ enum PhotoShot {
   CON_TUTOR
 }
 
+enum CareKind {
+  CONSULTA
+  TRATAMIENTO
+}
+
 enum AlertStatus {
   ABIERTA
   EN_SEGUIMIENTO
@@ -117,11 +122,27 @@ model Pet {
   owner  User       @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   photos PetPhoto[]
   alerts LostAlert[]
+  careRecords PetCareRecord[]
 
   @@index([ownerId])
   @@index([status])
   @@index([species])
   @@map("pets")
+}
+
+model PetCareRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  petId       String   @map("pet_id") @db.Uuid
+  kind        CareKind
+  careDate    DateTime @map("care_date") @db.Date
+  description String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, careDate])
+  @@map("pet_care_records")
 }
 
 model PetPhoto {

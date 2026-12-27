@@ -36,6 +36,12 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           </p>
         </div>
         <div className="flex flex-wrap gap-2 no-print">
+          <Link className="btn-secondary" href={`/mascotas/${pet.id}/consultas`}>
+            Consultas y tratamientos
+          </Link>
+          <Link className="btn-secondary" href={`/mascotas/${pet.id}/vacunas`}>
+            Vacunas
+          </Link>
           <Link className="btn-secondary" href={`/mascotas/${pet.id}/carnet`}>
             Carnet
           </Link>
