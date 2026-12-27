@@ -91,29 +91,31 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-bg flex flex-col">
       <header className="app-header app-navbar bg-outlook text-white no-print">
         <div className="flex items-center justify-between gap-3 px-3 sm:px-4 py-2">
-          <Link href={signedIn ? "/panel" : "/"} className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <span className="logo-dog-wrap shrink-0">
-              <Image
-                src="/logo-perro-cara.png"
-                alt="Carita del perro"
-                width={52}
-                height={52}
-                className="logo-dog"
-                preload
-              />
-            </span>
-            <span className="min-w-0">
-              <span className="block font-semibold tracking-wide truncate">{APP_NAME}</span>
-              <span className="hidden sm:block text-xs text-white/85 truncate">
-                Alcaldía Coyoacán
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link href={signedIn ? "/panel" : "/"} className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span className="logo-dog-wrap shrink-0">
+                <Image
+                  src="/logo-perro-cara.png"
+                  alt="Carita del perro"
+                  width={52}
+                  height={52}
+                  className="logo-dog"
+                  preload
+                />
               </span>
-            </span>
-          </Link>
+              <span className="min-w-0">
+                <span className="block font-semibold tracking-wide truncate">{APP_NAME}</span>
+                <span className="hidden sm:block text-xs text-white/85 truncate">
+                  Alcaldía Coyoacán
+                </span>
+              </span>
+            </Link>
+            {signedIn && name ? (
+              <span className="text-sm truncate max-w-[7.5rem] sm:max-w-[12rem]">{name}</span>
+            ) : null}
+          </div>
           <NavLinks items={items} variant="bar" />
           <div className="flex items-center gap-2 sm:gap-3 text-sm min-w-0">
-            {signedIn ? (
-              <span className="hidden lg:inline truncate max-w-[12rem]">{name}</span>
-            ) : null}
             {signedIn ? <div className="hidden md:block">{signOut}</div> : null}
             <button
               className="md:hidden border border-white/40 px-3 py-1"
@@ -157,11 +159,6 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
               Servicio gratuito de registro y búsqueda de mascotas de la Alcaldía Coyoacán.
             </p>
           </div>
-          {signedIn ? (
-            <nav className="app-footer-links" aria-label="Pie de página">
-              <Link href="/alertas">Alertas de extravío</Link>
-            </nav>
-          ) : null}
         </div>
         <p className="app-footer-copy">© 2026 {APP_NAME}</p>
       </footer>

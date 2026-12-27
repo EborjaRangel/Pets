@@ -52,6 +52,7 @@ function AlertCard({
     pet: {
       name: string;
       species: string;
+      breed: string;
       color: string;
       photos: { shotType: string; filePath: string }[];
     };
@@ -70,13 +71,18 @@ function AlertCard({
         <p className="text-sm text-ink-secondary">
           {alert.pet.species === "PERRO" ? "Perro" : "Gato"} · {alert.pet.color} · {alert.coloniaHint}
         </p>
+        {alert.status === "RECUPERADA" ? (
+          <p className="text-sm mt-1">Raza: {alert.pet.breed}</p>
+        ) : null}
         <p className="text-sm mt-1">Extravío: {formatSightingDateTime(alert.createdAt)}</p>
         {recoveredAt ? (
           <p className="text-sm">Recuperación: {formatSightingDateTime(recoveredAt)}</p>
         ) : null}
-        <Link className="text-outlook text-sm" href={`/alertas/${alert.id}`}>
-          Ver búsqueda
-        </Link>
+        {alert.status === "RECUPERADA" ? null : (
+          <Link className="text-outlook text-sm" href={`/alertas/${alert.id}`}>
+            Ver búsqueda
+          </Link>
+        )}
       </div>
     </article>
   );
