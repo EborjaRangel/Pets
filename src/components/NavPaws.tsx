@@ -1,12 +1,12 @@
 const PAWS = [0, 1, 2, 3, 4];
 
-export function FooterPaws() {
+export function NavPaws() {
   return (
-    <span className="footer-paws" aria-hidden="true">
+    <span className="navbar-paws" aria-hidden="true">
       {PAWS.map((index) => (
         <svg
           key={index}
-          className={`footer-paw footer-paw-${index + 1}`}
+          className={`navbar-paw navbar-paw-${index + 1}`}
           viewBox="0 0 64 64"
           focusable="false"
         >

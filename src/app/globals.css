@@ -126,24 +126,26 @@ video {
   color: var(--ink-secondary);
 }
 
-.app-footer-brand {
+.navbar-brand-name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
-.footer-paws {
+.navbar-paws {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 18px;
-  animation: footer-paws-clear 3.4s linear infinite;
+  gap: 4px;
+  min-height: 14px;
+  flex: 0 0 auto;
+  animation: navbar-paws-clear 3.4s linear infinite;
 }
 
-.footer-paw {
-  width: 16px;
-  height: 16px;
+.navbar-paw {
+  width: 14px;
+  height: 14px;
   fill: #000;
   opacity: 0;
   animation-duration: 3.4s;
@@ -152,32 +154,32 @@ video {
   animation-fill-mode: both;
 }
 
-.footer-paw-1 {
-  animation-name: footer-paw-1;
+.navbar-paw-1 {
+  animation-name: navbar-paw-1;
   transform: rotate(-16deg);
 }
 
-.footer-paw-2 {
-  animation-name: footer-paw-2;
+.navbar-paw-2 {
+  animation-name: navbar-paw-2;
   transform: rotate(16deg) translateY(-2px);
 }
 
-.footer-paw-3 {
-  animation-name: footer-paw-3;
+.navbar-paw-3 {
+  animation-name: navbar-paw-3;
   transform: rotate(-16deg);
 }
 
-.footer-paw-4 {
-  animation-name: footer-paw-4;
+.navbar-paw-4 {
+  animation-name: navbar-paw-4;
   transform: rotate(16deg) translateY(-2px);
 }
 
-.footer-paw-5 {
-  animation-name: footer-paw-5;
+.navbar-paw-5 {
+  animation-name: navbar-paw-5;
   transform: rotate(-16deg);
 }
 
-@keyframes footer-paw-1 {
+@keyframes navbar-paw-1 {
   0% {
     opacity: 0;
   }
@@ -191,7 +193,7 @@ video {
   }
 }
 
-@keyframes footer-paw-2 {
+@keyframes navbar-paw-2 {
   0%,
   10% {
     opacity: 0;
@@ -206,7 +208,7 @@ video {
   }
 }
 
-@keyframes footer-paw-3 {
+@keyframes navbar-paw-3 {
   0%,
   20% {
     opacity: 0;
@@ -221,7 +223,7 @@ video {
   }
 }
 
-@keyframes footer-paw-4 {
+@keyframes navbar-paw-4 {
   0%,
   30% {
     opacity: 0;
@@ -236,7 +238,7 @@ video {
   }
 }
 
-@keyframes footer-paw-5 {
+@keyframes navbar-paw-5 {
   0%,
   40% {
     opacity: 0;
@@ -251,7 +253,7 @@ video {
   }
 }
 
-@keyframes footer-paws-clear {
+@keyframes navbar-paws-clear {
   0%,
   78% {
     opacity: 1;
@@ -266,13 +268,28 @@ video {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-paws,
-  .footer-paw {
+  .navbar-paws,
+  .navbar-paw {
     animation: none;
   }
 
-  .footer-paw {
+  .navbar-paw {
     opacity: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-paw {
+    width: 11px;
+    height: 11px;
+  }
+
+  .navbar-paws {
+    gap: 2px;
+  }
+
+  .navbar-brand-name {
+    gap: 6px;
   }
 }
 
