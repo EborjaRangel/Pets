@@ -7,7 +7,7 @@ import { APP_NAME } from "@/lib/app";
 export const metadata: Metadata = {
   title: APP_NAME,
   applicationName: APP_NAME,
-  description: `${APP_NAME}: registro municipal gratuito de perros y gatos de la Alcaldía Coyoacán`,
+  description: `${APP_NAME}: servicio gratuito de perros y gatos de la Alcaldía Coyoacán`,
   appleWebApp: {
     title: APP_NAME,
   },

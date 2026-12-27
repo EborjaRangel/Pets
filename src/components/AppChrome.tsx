@@ -105,7 +105,7 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
             <span className="min-w-0">
               <span className="block font-semibold tracking-wide truncate">{APP_NAME}</span>
               <span className="hidden sm:block text-xs text-white/85 truncate">
-                Alcaldía Coyoacán · registro municipal
+                Alcaldía Coyoacán
               </span>
             </span>
           </Link>
