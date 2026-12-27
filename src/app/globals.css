@@ -32,11 +32,19 @@
 
 html,
 body {
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
   background: var(--bg);
   color: var(--ink);
   font-family: "Segoe UI", "Segoe UI Web", system-ui, sans-serif;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-wrap: break-word;
 }
 
 img,
@@ -46,8 +54,20 @@ video {
 }
 
 .mapboxgl-canvas,
-.mapboxgl-canvas-container {
+.mapboxgl-canvas-container,
+.mapboxgl-canvas-container canvas {
   max-width: none;
+}
+
+.mapboxgl-map {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+
+.grid > *,
+.flex > * {
+  min-width: 0;
 }
 
 .app-header {
@@ -220,6 +240,18 @@ a {
   border-radius: 2px;
 }
 
+.field,
+input,
+select,
+textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
 .field {
   width: 100%;
   border: 1px solid #8a8886;
@@ -228,9 +260,39 @@ a {
   background: white;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  max-width: none;
+  min-width: 1rem;
+  flex: 0 0 auto;
+}
+
+input[type="file"]:not(.hidden),
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+input[type="file"] {
+  overflow: hidden;
+}
+
 .field:focus {
   outline: 2px solid var(--outlook);
   border-color: var(--outlook);
+}
+
+.card,
+.page-card,
+form,
+label {
+  max-width: 100%;
 }
 
 .page-card {
@@ -251,8 +313,12 @@ a {
 }
 
 .map-frame {
+  position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 240px;
+  overflow: hidden;
 }
 
 @media (min-width: 640px) {

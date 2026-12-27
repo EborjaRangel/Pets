@@ -92,7 +92,8 @@ export function MapboxMap({ markers = [], pickable, picked, onPick, size = "defa
   return (
     <div
       ref={containerRef}
-      className={`map-frame w-full border border-line ${size === "lg" ? "map-frame-lg" : ""}`}
+      className={`map-frame w-full max-w-full border border-line ${size === "lg" ? "map-frame-lg" : ""}`}
+      style={{ width: "100%", maxWidth: "100%" }}
     />
   );
 }

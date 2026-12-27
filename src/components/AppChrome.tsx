@@ -90,7 +90,7 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
   }, [menuOpen]);
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-bg">
       <header className="app-header bg-outlook text-white no-print">
         <div className="flex items-center justify-between gap-3 px-3 sm:px-4 py-2">
           <Link href={signedIn ? "/panel" : "/"} className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -155,13 +155,13 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
         </div>
       ) : null}
 
-      <div className="flex min-h-[calc(100vh-var(--header-h))]">
+      <div className="flex w-full max-w-full min-h-[calc(100vh-var(--header-h))]">
         {signedIn ? (
           <aside className="hidden md:block w-56 shrink-0 bg-surface border-r border-line p-3 text-sm no-print">
             <NavLinks role={role} />
           </aside>
         ) : null}
-        <main className="flex-1 min-w-0 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-hidden p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );
