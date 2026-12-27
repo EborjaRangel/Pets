@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { APP_NAME } from "@/lib/app";
+import { FooterPaws } from "@/components/FooterPaws";
 
 type AppChromeProps = {
   signedIn: boolean;
@@ -154,7 +155,10 @@ export function AppChrome({ signedIn, name, role, signOut, children }: AppChrome
       <footer className="app-footer no-print">
         <div className="app-footer-inner">
           <div>
-            <p className="font-semibold">{APP_NAME}</p>
+            <p className="app-footer-brand font-semibold">
+              {APP_NAME}
+              <FooterPaws />
+            </p>
             <p className="text-sm text-ink-secondary mt-1">
               Servicio gratuito de registro y búsqueda de mascotas de la Alcaldía Coyoacán.
             </p>

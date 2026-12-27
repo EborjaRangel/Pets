@@ -126,6 +126,156 @@ video {
   color: var(--ink-secondary);
 }
 
+.app-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.footer-paws {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 18px;
+  animation: footer-paws-clear 3.4s linear infinite;
+}
+
+.footer-paw {
+  width: 16px;
+  height: 16px;
+  fill: #000;
+  opacity: 0;
+  animation-duration: 3.4s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.footer-paw-1 {
+  animation-name: footer-paw-1;
+  transform: rotate(-16deg);
+}
+
+.footer-paw-2 {
+  animation-name: footer-paw-2;
+  transform: rotate(16deg) translateY(-2px);
+}
+
+.footer-paw-3 {
+  animation-name: footer-paw-3;
+  transform: rotate(-16deg);
+}
+
+.footer-paw-4 {
+  animation-name: footer-paw-4;
+  transform: rotate(16deg) translateY(-2px);
+}
+
+.footer-paw-5 {
+  animation-name: footer-paw-5;
+  transform: rotate(-16deg);
+}
+
+@keyframes footer-paw-1 {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  78% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes footer-paw-2 {
+  0%,
+  10% {
+    opacity: 0;
+  }
+  18%,
+  78% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes footer-paw-3 {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  28%,
+  78% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes footer-paw-4 {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  38%,
+  78% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes footer-paw-5 {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  48%,
+  78% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes footer-paws-clear {
+  0%,
+  78% {
+    opacity: 1;
+  }
+  86%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-paws,
+  .footer-paw {
+    animation: none;
+  }
+
+  .footer-paw {
+    opacity: 1;
+  }
+}
+
 @media (min-width: 768px) {
   .app-navbar-links {
     display: flex;
