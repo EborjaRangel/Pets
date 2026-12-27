@@ -6,7 +6,7 @@ export async function GET() {
   try {
     const user = await requireUser();
     const pets = await prisma.pet.findMany({
-      where: { ownerId: user.id },
+      where: { ownerId: user.id, status: { not: "FALLECIDA" } },
       select: { id: true, name: true, folio: true },
       orderBy: { name: "asc" },
     });

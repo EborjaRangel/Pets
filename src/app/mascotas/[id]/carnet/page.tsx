@@ -12,7 +12,8 @@ export default async function CarnetPage({ params }: { params: Promise<{ id: str
     include: { photos: true, owner: { include: { profile: true } } },
   });
   if (!pet) notFound();
-  if (user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
+  if (pet.status === "FALLECIDA" && pet.ownerId !== user.id) notFound();
+  if (pet.status !== "FALLECIDA" && user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
 
   const frontal = pet.photos.find((p) => p.shotType === "FRONTAL") ?? pet.photos[0];
   const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";

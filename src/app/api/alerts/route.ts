@@ -10,6 +10,9 @@ export async function POST(req: Request) {
     if (!pet || pet.ownerId !== user.id) {
       return NextResponse.json({ error: "No puedes reportar esa mascota." }, { status: 403 });
     }
+    if (pet.status === "FALLECIDA") {
+      return NextResponse.json({ error: "No puedes reportar una mascota fallecida." }, { status: 400 });
+    }
 
     const alert = await prisma.$transaction(async (tx) => {
       const created = await tx.lostAlert.create({

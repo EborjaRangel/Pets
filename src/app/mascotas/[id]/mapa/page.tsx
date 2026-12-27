@@ -11,7 +11,8 @@ export default async function MapaMascotaPage({ params }: { params: Promise<{ id
     include: { owner: { include: { profile: true } } },
   });
   if (!pet?.owner.profile) notFound();
-  if (user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
+  if (pet.status === "FALLECIDA" && pet.ownerId !== user.id) notFound();
+  if (pet.status !== "FALLECIDA" && user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
 
   return (
     <div>

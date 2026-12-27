@@ -25,6 +25,7 @@ enum PetSex {
 enum PetStatus {
   ACTIVA
   EXTRAVIADA
+  FALLECIDA
 }
 
 enum PhotoShot {
@@ -106,6 +107,8 @@ model Pet {
   vaccines     String
   microchip    String?
   status       PetStatus  @default(ACTIVA)
+  deathDate    DateTime?  @map("death_date") @db.Date
+  deathCause   String?    @map("death_cause")
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
 

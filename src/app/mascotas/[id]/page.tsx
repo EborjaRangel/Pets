@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { PHOTO_SHOTS } from "@/lib/shots";
+import { AngelPortrait } from "@/components/AngelPortrait";
+import { formatDateOnly } from "@/lib/datetime";
 
 export default async function FichaPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -12,7 +14,14 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
     include: { photos: true, owner: { include: { profile: true } } },
   });
   if (!pet) notFound();
-  if (user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
+  const deceased = pet.status === "FALLECIDA";
+  if (deceased && pet.ownerId !== user.id) notFound();
+  if (!deceased && user.role !== "ADMIN" && pet.ownerId !== user.id) notFound();
+  const frontal = pet.photos.find((p) => p.shotType === "FRONTAL") ?? pet.photos[0];
+  const collagePhotos = PHOTO_SHOTS.map((shot) => ({
+    shot,
+    photo: pet.photos.find((p) => p.shotType === shot.key),
+  })).filter((item) => item.photo);
 
   return (
     <div className="w-full max-w-4xl">
@@ -33,6 +42,19 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           </Link>
         </div>
       </div>
+      {deceased ? (
+        <section className="card p-4 mt-6 text-center">
+          {frontal ? <AngelPortrait src={frontal.filePath} alt={pet.name} size="lg" /> : null}
+          <p className="mt-4 font-semibold">Nunca la olvidaremos.</p>
+          <p className="mt-2 text-sm text-ink-secondary">
+            Aquí guardaremos las fotos de tu mascota y solo tú puedes verlas.
+          </p>
+          {pet.deathDate ? (
+            <p className="mt-3 text-sm">Fecha de fallecimiento: {formatDateOnly(pet.deathDate)}</p>
+          ) : null}
+          {pet.deathCause ? <p className="text-sm">Causa: {pet.deathCause}</p> : null}
+        </section>
+      ) : null}
       <div className="grid md:grid-cols-2 gap-4 mt-6">
         <section className="card p-4">
           <h2 className="font-semibold">Datos de la mascota</h2>
@@ -60,20 +82,37 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           </dl>
         </section>
       </div>
-      <section className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-3">
-        {PHOTO_SHOTS.map((shot) => {
-          const photo = pet.photos.find((p) => p.shotType === shot.key);
-          return (
-            <figure key={shot.key} className="card p-2">
-              {photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={photo.filePath} alt={shot.label} className="w-full h-28 object-cover" />
-              ) : null}
-              <figcaption className="text-xs mt-1">{shot.label}</figcaption>
-            </figure>
-          );
-        })}
-      </section>
+      {deceased ? (
+        <section className="card p-4 mt-6">
+          <h2 className="font-semibold text-center">Collage de {pet.name}</h2>
+          <p className="text-sm text-ink-secondary text-center mt-1">
+            Fotos guardadas de tu mascota.
+          </p>
+          <div className="angel-collage mt-4">
+            {collagePhotos.map(({ shot, photo }, index) => (
+              <figure key={shot.key} className={`angel-collage-item angel-collage-item-${index + 1}`}>
+                <AngelPortrait src={photo!.filePath} alt={shot.label} size={index === 0 ? "lg" : "md"} />
+                <figcaption className="text-xs mt-1 text-center">{shot.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-3">
+          {PHOTO_SHOTS.map((shot) => {
+            const photo = pet.photos.find((p) => p.shotType === shot.key);
+            return (
+              <figure key={shot.key} className="card p-2">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo.filePath} alt={shot.label} className="w-full h-28 object-cover" />
+                ) : null}
+                <figcaption className="text-xs mt-1">{shot.label}</figcaption>
+              </figure>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }

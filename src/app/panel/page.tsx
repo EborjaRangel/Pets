@@ -38,10 +38,15 @@ export default async function PanelPage() {
               <li key={pet.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-line py-2">
                 <span className="break-words">
                   {pet.name} · {pet.species === "PERRO" ? "Perro" : "Gato"} · {pet.folio}
+                  {pet.status === "FALLECIDA" ? " · En memoria" : ""}
                 </span>
-                <Link className="text-outlook shrink-0" href={`/mascotas/${pet.id}`}>
-                  Ficha
-                </Link>
+                {pet.status === "FALLECIDA" && pet.ownerId !== user.id ? (
+                  <span className="text-ink-secondary shrink-0">Privada</span>
+                ) : (
+                  <Link className="text-outlook shrink-0" href={`/mascotas/${pet.id}`}>
+                    Ficha
+                  </Link>
+                )}
               </li>
             ))}
             {pets.length === 0 ? <li className="text-sm text-ink-secondary">Aún no hay mascotas.</li> : null}

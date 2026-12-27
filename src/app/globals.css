@@ -116,6 +116,169 @@ video {
   }
 }
 
+.angel-portrait {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(100%, 16rem);
+  margin: 1.4rem auto 0;
+  padding: 1.6rem 1.8rem 0;
+}
+
+.angel-halo {
+  position: absolute;
+  top: 0.15rem;
+  left: 50%;
+  width: 4.6rem;
+  height: 1.15rem;
+  transform: translateX(-50%);
+  border: 3px solid #f0d36a;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(240, 211, 106, 0.85), 0 0 18px rgba(255, 236, 170, 0.7);
+  background: transparent;
+}
+
+.angel-photo {
+  position: relative;
+  z-index: 1;
+  width: 8.5rem;
+  height: 8.5rem;
+  object-fit: cover;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #efe4c4;
+}
+
+.angel-wing {
+  position: absolute;
+  z-index: 0;
+  width: 5.2rem;
+  height: 4.1rem;
+  top: 2.8rem;
+}
+
+.angel-wing-left {
+  left: 0;
+}
+
+.angel-wing-right {
+  right: 0;
+}
+
+.angel-portrait-lg {
+  width: min(100%, 18rem);
+}
+
+.angel-portrait-lg .angel-photo {
+  width: 9.5rem;
+  height: 9.5rem;
+}
+
+.angel-portrait-sm {
+  width: min(100%, 11rem);
+  margin-top: 0.6rem;
+  padding: 1.1rem 1.2rem 0;
+}
+
+.angel-portrait-sm .angel-photo {
+  width: 5.2rem;
+  height: 5.2rem;
+}
+
+.angel-portrait-sm .angel-halo {
+  width: 3rem;
+  height: 0.8rem;
+  border-width: 2px;
+}
+
+.angel-portrait-sm .angel-wing {
+  width: 3.2rem;
+  height: 2.5rem;
+  top: 2rem;
+}
+
+.angel-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.2rem;
+  align-items: stretch;
+  justify-items: center;
+  padding: 0.4rem 0 0.2rem;
+}
+
+.angel-collage-item {
+  width: 100%;
+  background: #fffdf8;
+  border: 1px solid #efe4c4;
+  padding: 0.4rem 0.2rem 0.5rem;
+}
+
+.angel-collage-item-1 {
+  grid-column: 1 / -1;
+  transform: rotate(-1.5deg);
+}
+
+.angel-collage-item-2 {
+  transform: rotate(2deg);
+}
+
+.angel-collage-item-3 {
+  transform: rotate(-2.5deg);
+}
+
+.angel-collage-item-4 {
+  transform: rotate(1.8deg);
+}
+
+.angel-collage-item-5 {
+  grid-column: 1 / -1;
+  transform: rotate(-1deg);
+}
+
+@media (min-width: 768px) {
+  .angel-collage {
+    grid-template-columns: 1.1fr 0.9fr 1.1fr;
+    gap: 0.2rem;
+    align-items: stretch;
+    min-height: 28rem;
+  }
+
+  .angel-collage-item-1 {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    transform: rotate(-1deg);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .angel-collage-item-2 {
+    grid-column: 1;
+    grid-row: 1;
+    transform: rotate(-4deg);
+  }
+
+  .angel-collage-item-3 {
+    grid-column: 3;
+    grid-row: 1;
+    transform: rotate(4deg);
+  }
+
+  .angel-collage-item-4 {
+    grid-column: 1;
+    grid-row: 2;
+    transform: rotate(3deg);
+  }
+
+  .angel-collage-item-5 {
+    grid-column: 3;
+    grid-row: 2;
+    transform: rotate(-3deg);
+  }
+}
+
 a {
   color: inherit;
 }

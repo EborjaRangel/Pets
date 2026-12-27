@@ -10,6 +10,15 @@ export function formatSightingDateTime(value: Date | string) {
   }).format(new Date(value));
 }
 
+export function formatDateOnly(value: Date | string) {
+  return new Intl.DateTimeFormat("es-MX", {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
 export function alertRecoveryAt(alert: {
   status: string;
   recoveredAt: Date | null;

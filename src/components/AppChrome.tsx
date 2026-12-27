@@ -18,7 +18,7 @@ function navItems(role?: string) {
   if (role === "DUENO") items.push({ href: "/mascotas/nueva", label: "Registrar mascota" });
   items.push({ href: "/alertas", label: "Alertas de extravío" });
   if (role === "DUENO") items.push({ href: "/extravio", label: "Reportar pérdida" });
-  items.push({ href: "/costos", label: "Costos y collares" });
+  if (role === "DUENO") items.push({ href: "/fallecio", label: "Falleció mi mascota" });
   return items;
 }
 

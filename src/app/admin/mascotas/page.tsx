@@ -34,9 +34,13 @@ export default async function AdminMascotasPage({
       <div className="mt-4 grid gap-3 md:hidden">
         {pets.map((pet) => (
           <article key={pet.id} className="card p-4 text-sm space-y-1">
-            <Link className="text-outlook font-semibold" href={`/mascotas/${pet.id}`}>
-              {pet.folio}
-            </Link>
+            {pet.status === "FALLECIDA" ? (
+              <p className="font-semibold">{pet.folio}</p>
+            ) : (
+              <Link className="text-outlook font-semibold" href={`/mascotas/${pet.id}`}>
+                {pet.folio}
+              </Link>
+            )}
             <h2 className="font-semibold break-words">{pet.name}</h2>
             <p>{pet.species === "PERRO" ? "Perro" : "Gato"}</p>
             <p className="break-words">Dueño: {pet.owner.fullName}</p>
@@ -63,9 +67,13 @@ export default async function AdminMascotasPage({
             {pets.map((pet) => (
               <tr key={pet.id} className="border-t border-line">
                 <td className="p-2">
-                  <Link className="text-outlook" href={`/mascotas/${pet.id}`}>
-                    {pet.folio}
-                  </Link>
+                  {pet.status === "FALLECIDA" ? (
+                    pet.folio
+                  ) : (
+                    <Link className="text-outlook" href={`/mascotas/${pet.id}`}>
+                      {pet.folio}
+                    </Link>
+                  )}
                 </td>
                 <td className="p-2">{pet.name}</td>
                 <td className="p-2">{pet.species === "PERRO" ? "Perro" : "Gato"}</td>
